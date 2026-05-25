@@ -1,0 +1,950 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ритуал завершения рабочего дня</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app">
+      <h1>Ритуал завершения рабочего дня</h1>
+      <header class="app__header is-hidden" id="app-header">
+        <details>
+          <summary>Контекст</summary>
+        <div class="app__meta" aria-label="Контекст задач">
+          <label class="app__meta-field">
+            Пользователь
+            <input
+              id="ritual-user-id"
+              class="app__meta-input"
+              type="text"
+              autocomplete="username"
+              spellcheck="false"
+            />
+          </label>
+          <label class="app__meta-field">
+            Дата рабочего дня
+            <input
+              id="ritual-base-date"
+              class="app__meta-input"
+              type="date"
+              autocomplete="off"
+            />
+          </label>
+          <p class="app__meta-hint" id="planned-due-hint" aria-live="polite"></p>
+        </div>
+        </details>
+      </header>
+
+      <section id="app-root" class="app__content" aria-live="polite">
+        <section class="screen-grid">
+          <section class="screen-card" data-screen="0">
+            <span class="screen-card__index">Вход в приложение</span>
+            <h2 class="screen-card__title">Вход</h2>
+            <div class="form-label">Введите ваш логин</div>
+            <input id="login-input" class="app__meta-input" type="text" spellcheck="false" autocomplete="username"/>
+            <div class="form-label">Введите ваш пароль</div>
+            <input id="password-input" class="app__meta-input" type="password" autocomplete="current-password" spellcheck="false" />
+            <p class="login-hint is-hidden" id="login-hint" role="status" aria-live="polite"></p>
+            <div class="button-row">
+              <button class="btn btn--primary" id="login-btn" type="button">Войти</button>
+              <button class="btn btn--primary btn--ghost" id="next-to-registration-btn" type="button">Регистрация</button>
+            </div>
+          </section>
+          <section class="screen-card is-hidden" data-screen="-1">
+            <p class="screen-step-hint">Регистрация: шаг 1 из 4 — 25%</p>
+            <span class="screen-card__index">Регистрация</span>
+            <h2 class="screen-card__title">Регистрация</h2>
+            <div class="form-label">Придумайте логин</div>
+            <input id="login-input-reg" class="app__meta-input" type="text" spellcheck="false" />
+            <div class="form-label">Придумайте пароль</div>
+            <input
+              id="password-input-reg"
+              class="app__meta-input"
+              type="password"
+              spellcheck="false"
+              aria-describedby="password-reg-mismatch-hint"
+            />
+            <div class="form-label">Повторите пароль</div>
+            <input
+              id="password-input-reg-repeat"
+              class="app__meta-input"
+              type="password"
+              spellcheck="false"
+              aria-describedby="password-reg-mismatch-hint"
+            />
+            <p
+              class="reg-password-hint is-hidden"
+              id="password-reg-mismatch-hint"
+              role="status"
+              aria-live="polite"
+            ></p>
+            <p class="reg-login-hint is-hidden" id="login-reg-hint" role="status" aria-live="polite"></p>
+            <p class="info is-hidden" id="info-reg-hint" role="status" aria-live="polite"></p>
+            <div class="button-row">
+              <button class="btn btn--primary" id="register-btn" type="button">Зарегистрироваться</button>
+              <button class="btn btn--primary btn--ghost" id="next-to-tasks-btn" type="button" disabled>Дальше</button>
+            </div>
+            <div class="button-row">
+              <button class="btn btn--primary btn--ghost" id="back-to-login-screen-btn" type="button">Назад</button>
+            </div>
+          </section>
+          <section class="screen-card is-hidden" data-screen="-2">
+            <p class="screen-step-hint">Регистрация: шаг 2 из 4 — 50%</p>
+            <span class="screen-card__index">Задачи</span>
+            <h2 class="screen-card__title">Планирование задач на 3 дня</h2>
+            <p class="screen-card__text">Вам необходимо запланировать задачи на 3 рабочих дня вперед</p>
+            <div class="task-list-container" id="task-list-container-reg">
+              <div class="manual-task-reg-container">
+                <input
+                  id="manual-task-reg"
+                  class="manual-task-reg-input"
+                  type="text"
+                  value=""
+                  placeholder="Название задачи"
+                />
+                <input id="task-date-reg" class="task-date-input" type="date" value="" />
+                <button id="add-manual-task-btn-reg" class="btn btn--primary" type="button">Добавить</button>
+              </div>
+              <div class="planned-task-reg-container">
+                <label class="form-label" for="planned-task-list-reg">Созданные задачи:</label>
+                <div class="planned-task-list-reg">
+                  <ul id="planned-task-list-reg" class="checkbox-task-list"></ul>
+                </div>
+              </div>
+              <div class="button-row">
+                <button class="btn btn--primary" id="save-initial-tasks-btn" type="button" disabled>Сохранить задачи</button>
+              </div>
+            </div>
+           
+          </section>
+          <section class="screen-card screen-card--recovery-scale is-hidden" data-screen="-3" id="registration-recovery-scale-screen">
+            <p class="screen-step-hint">Регистрация: шаг 3 из 4 — 75%</p>
+            <span class="screen-card__index">Вопросы после регистрации</span>
+            <h2 class="screen-card__title">
+              Оцените согласие с утверждениями
+            </h2>
+            <p class="screen-card__text">
+              Для каждого утверждения выберите один вариант от 1 до 5, который наиболее точно отражает ваше состояние <strong>на данный момент</strong>.
+            </p>
+            <div class="recovery-scale-legend" aria-label="Варианты ответов">
+              <p class="recovery-scale-legend__item"><strong>1</strong> — полностью не согласен</p>
+              <p class="recovery-scale-legend__item"><strong>2</strong> — частично не согласен</p>
+              <p class="recovery-scale-legend__item"><strong>3</strong> — частично согласен</p>
+              <p class="recovery-scale-legend__item"><strong>4</strong> — согласен</p>
+              <p class="recovery-scale-legend__item"><strong>5</strong> — полностью согласен</p>
+            </div>
+            <div class="recovery-scale-list" role="group" aria-label="Шкала согласия по утверждениям после регистрации">
+              <fieldset class="recovery-scale-item">
+                <legend class="recovery-scale-item__title">Я забываю о работе (I forget about work)</legend>
+                <div class="recovery-scale-options">
+                  <label><input type="radio" name="registration-detachment-1" value="1" />1</label>
+                  <label><input type="radio" name="registration-detachment-1" value="2" />2</label>
+                  <label><input type="radio" name="registration-detachment-1" value="3" />3</label>
+                  <label><input type="radio" name="registration-detachment-1" value="4" />4</label>
+                  <label><input type="radio" name="registration-detachment-1" value="5" />5</label>
+                </div>
+              </fieldset>
+              <fieldset class="recovery-scale-item">
+                <legend class="recovery-scale-item__title">Я совсем не думаю о своей работе (I don't think about work at all)</legend>
+                <div class="recovery-scale-options">
+                  <label><input type="radio" name="registration-detachment-2" value="1" />1</label>
+                  <label><input type="radio" name="registration-detachment-2" value="2" />2</label>
+                  <label><input type="radio" name="registration-detachment-2" value="3" />3</label>
+                  <label><input type="radio" name="registration-detachment-2" value="4" />4</label>
+                  <label><input type="radio" name="registration-detachment-2" value="5" />5</label>
+                </div>
+              </fieldset>
+              <fieldset class="recovery-scale-item">
+                <legend class="recovery-scale-item__title">Я дистанцируюсь от своей работы (I distance myself from my work)</legend>
+                <div class="recovery-scale-options">
+                  <label><input type="radio" name="registration-detachment-3" value="1" />1</label>
+                  <label><input type="radio" name="registration-detachment-3" value="2" />2</label>
+                  <label><input type="radio" name="registration-detachment-3" value="3" />3</label>
+                  <label><input type="radio" name="registration-detachment-3" value="4" />4</label>
+                  <label><input type="radio" name="registration-detachment-3" value="5" />5</label>
+                </div>
+              </fieldset>
+              <fieldset class="recovery-scale-item">
+                <legend class="recovery-scale-item__title">Я отдыхаю от требований своей работы (I get a break from the demands of work)</legend>
+                <div class="recovery-scale-options">
+                  <label><input type="radio" name="registration-detachment-4" value="1" />1</label>
+                  <label><input type="radio" name="registration-detachment-4" value="2" />2</label>
+                  <label><input type="radio" name="registration-detachment-4" value="3" />3</label>
+                  <label><input type="radio" name="registration-detachment-4" value="4" />4</label>
+                  <label><input type="radio" name="registration-detachment-4" value="5" />5</label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="button-row-center">
+              <button
+                id="complete-registration-detachment-scale-btn"
+                class="btn btn--primary"
+                type="button"
+                disabled>
+                Завершить регистрацию
+              </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--emergency is-hidden" data-screen="-4" id="registration-success-screen">
+            <p class="screen-step-hint">Регистрация: шаг 4 из 4 — 100%</p>
+            <span class="screen-card__index">Регистрация завершена</span>
+            <h2 class="screen-card__title">
+              Регистрация прошла успешно
+            </h2>
+            <div class="emergency-responses-layout">
+              <div class="result-container">
+                <p class="result-container__text">Спасибо за ответы и планирование первых задач.</p>
+                <blockquote class="result-container__quote">
+                  Увидимся скоро!
+                </blockquote>
+              </div>
+            </div>
+          </section>
+          <section class="screen-card is-hidden" data-screen="1">
+            <p class="screen-step-hint">Ритуал: шаг 1 из 14 — 7%</p>
+            <span class="screen-card__index">Экран 1</span>
+            <h2 class="screen-card__title">Рабочий день подходит к концу</h2>
+            <p class="screen-card__text">Начнем ритуал завершения?</p>
+
+            <div class="button-row">
+              <button class="btn btn--primary" id="start-btn" type="button">Начать сейчас</button>
+              <button id="remind-later-btn" class="btn btn--ghost" type="button">
+                Напомнить позже
+              </button>
+            </div>
+          </section>
+
+          <section class="screen-card is-hidden" data-screen="2">
+            <span class="screen-card__index">Экран 2</span>
+            <h2 class="screen-card__title">
+              Во сколько планируешь закончить рабочий день?
+            </h2>
+            <p class="screen-card__text">Я пришлю напоминание за 30 минут</p>
+
+            <label class="form-label" for="finish-time">Выбрать время:</label>
+            <input
+              id="finish-time"
+              class="time-input"
+              type="time"
+              value="19:00"
+              step="600"
+            />
+            <div class="button-row-center">
+            <button id="confirm-time-btn" class="btn btn--primary" type="button">
+              Подтвердить
+            </button>
+            <button id="back-btn" class="btn back-btn btn--ghost" type="button">
+              Назад
+            </button>
+            </div>
+          </section>
+          <section class="screen-card is-hidden" data-screen="3">
+            <p class="screen-step-hint">Ритуал: шаг 2 из 14 — 14%</p>
+            <span class="screen-card__index">Экран 3</span>
+            <h2 class="screen-card__title">
+              Чем вы были заняты сегодня?
+            </h2>
+            <p class="screen-card__text">Укажите задачи, которыми вы сегодня занимались</p>
+            <aside class="note-badge" aria-label="Важное примечание">
+              Без ретроспективы <strong>усилия теряются в рутине.</strong><br><br>Фиксируя сделанное, вы учитесь видеть свой прогресс, отделять главное от шума и завершаете день с чувством опоры, а не “просто потраченного времени”.
+            </aside>
+              <label class="form-label" for="manual-activity">Добавить вручную:</label>
+              <div class="manual-activity-container">
+                <input
+                  id="manual-activity"
+                  class="manual-activity-input"
+                  type="text"
+                  value=""
+                />
+                <button id="add-manual-activity-btn" class="btn btn--primary" type="button">Добавить</button>
+              </div>
+              <div class="activity-list-container manual">
+                <div class="manual-activity-list">
+                  <ul id="manual-activity-list" class="checkbox-task-list"></ul>
+                </div>
+              </div>
+              <div class="activity-list-container planned">
+                <label class="form-label" for="planned-activity-list">Предложения из вашего списка задач:</label>
+                <div class="planned-activity-list">
+                  <ul id="planned-activity-list" class="checkbox-task-list"></ul>
+                </div>
+              </div>
+            <div class="button-row-center">
+            <button id="back-btn" class="btn back-btn btn--ghost" type="button">
+              Назад
+            </button>
+            <button id="to-progress-bars-btn" class="btn btn--primary" type="button">
+              Дальше
+            </button>
+            </div>
+          </section>
+          <section class="screen-card is-hidden" data-screen="4">
+            <p class="screen-step-hint">Ритуал: шаг 3 из 14 — 21%</p>
+            <span class="screen-card__index">Экран 4</span>
+            <h2 class="screen-card__title">
+              Оцените прогресс по задачам
+            </h2>
+            <p class="screen-card__text">Отметьте, насколько продвинулись в каждой задаче</p>
+            <aside class="note-badge" aria-label="Подсказка о прогрессе задач">
+              <strong>100%</strong> — задача считается завершённой сегодня.<br><br>
+              Если указать прогресс <strong>меньше 100%</strong>, задача будет <strong>перенесена на следующий рабочий день</strong>.
+            </aside>
+            <div id="progress-tasks-container" class="progress-tasks-container">
+              <!-- Сюда будут динамически добавляться задачи с прогресс-барами -->
+            </div>
+            
+            <div class="button-row-center">
+              <button id="back-btn-4" class="btn back-btn btn--ghost" type="button">
+                Назад
+              </button>
+              <button id="confirm-progress-btn" class="btn btn--primary" type="button" disabled>
+                Я оценил свой прогресс
+              </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--satisfaction is-hidden" data-screen="5">
+            <p class="screen-step-hint">Ритуал: шаг 4 из 14 — 29%</p>
+            <span class="screen-card__index">Экран 5</span>
+            <h2 class="screen-card__title">
+              Насколько вы удовлетворены своим результатом?
+            </h2>
+            <p class="screen-card__text">Отметьте, свой уровень удовлетворенности результатом по шкале от 1 до 5</p>
+            
+            <div id="scale-container" class="scale-container">
+              <div class="scale-item">
+                <button id="scale-1-btn" class="btn btn--primary" type="button">1</button>
+                <p class="scale-item__text">
+                  <span class="emoji-inline">😞</span> 
+                  <span class="scale-item__text-label">Неудовлетворен</span>
+                </p>
+              </div>
+              <div class="scale-item">
+                <button id="scale-2-btn" class="btn btn--primary" type="button">2</button>
+                <p class="scale-item__text">
+                  <span class="emoji-inline">😕</span> 
+                  <span class="scale-item__text-label">Скорее<br>неудовлетворен</span>
+                </p>
+              </div>
+              <div class="scale-item">
+                <button id="scale-3-btn" class="btn btn--primary" type="button">3</button>
+                <p class="scale-item__text">
+                  <span class="emoji-inline">🙂</span> 
+                  <span class="scale-item__text-label">Скорее удовлетворен</span>
+                </p>
+              </div>
+              <div class="scale-item">
+                <button id="scale-4-btn" class="btn btn--primary" type="button">4</button>
+                <p class="scale-item__text">
+                  <span class="emoji-inline">😊</span> 
+                  <span class="scale-item__text-label">Удовлетворен</span>
+                </p>
+              </div>
+              <div class="scale-item">
+                <button id="scale-5-btn" class="btn btn--primary" type="button">5</button>
+                <p class="scale-item__text">
+                  <span class="emoji-inline">🌟😍</span> 
+                  <span class="scale-item__text-label">Очень удовлетворен</span>
+                </p>
+              </div>
+            </div>
+            
+            <div class="button-row-center">
+              <button id="back-btn-5" class="btn back-btn btn--ghost" type="button">
+                Назад
+              </button>
+              <button id="complete-first-step-btn" class="btn btn--primary" type="button" disabled>
+                Что дальше?
+              </button>
+            </div>
+          </section>
+          <section
+            class="screen-card screen-card--emergency is-hidden"
+            data-screen="6"
+            id="emergency-responses-screen"
+          >
+            <p class="screen-step-hint">Ритуал: шаг 5 из 14 — 36%</p>
+            <span class="screen-card__index">Экран 6</span>
+            <h2 class="screen-card__title">
+              Обратите внимание на свой корпоративный мессенджер и почту.
+            </h2>
+            <p class="screen-card__text">
+              Ответьте на срочные сообщения и письма
+            </p>
+            <div class="emergency-responses-layout">
+              <aside
+                class="emergency-response-example"
+                aria-label="Пример ответа коллегам">
+                <p class="emergency-response-example__caption">Пример ответа коллегам</p>
+                <blockquote class="emergency-response-example__text">
+                  Привет! Спасибо за сообщение. Я не забыл про твой вопрос, но сегодня не
+                  смог найти время. Обязательно вернусь к этому
+                  <span class="emergency-response-example__date-slot">ДАТА</span>.
+                </blockquote>
+              </aside>
+              <div class="emergency-responses-field">
+                <input
+                  id="emergency-responses-ack"
+                  class="emergency-responses-input"
+                  type="checkbox"
+                  autocomplete="off"/>
+                <label for="emergency-responses-ack" class="emergency-responses-label">
+                  Я ответил на срочные сообщения и письма
+                </label>
+              </div>
+            </div>
+            <div class="button-row-center">
+              <button
+                id="emergency-forward-btn"
+                class="btn btn--primary"
+                type="button"
+                disabled>
+                Перейти к менее важным сообщениям
+              </button>
+            </div>
+          </section>
+          <section class="screen-card is-hidden" data-screen="7">
+            <p class="screen-step-hint">Ритуал: шаг 6 из 14 — 43%</p>
+            <span class="screen-card__index">Экран 7</span>
+            <h2 class="screen-card__title">
+              Менее важные сообщения
+            </h2>
+            <p class="screen-card__text">
+              Добавьте в список темы писем или сообщений, которые могут подождать до завтра. Если нечего
+              откладывать — отметьте это ниже и нажмите «Что дальше?».
+            </p>
+            <aside class="note-badge" aria-label="Важное примечание">
+              Неотвеченные сообщения или обещания - это невидимый груз, который остается с вами даже после выключения компьютера.<br><br><strong>Перенесите их в план на завтра</strong> - и освободите голову для отдыха.
+            </aside>
+              <div class="manual-activity-container">
+                <input
+                  id="manual-message"
+                  class="manual-activity-input"
+                  type="text"
+                  value=""
+                />
+                <button id="add-manual-message-btn" class="btn btn--primary" type="button">Добавить</button>
+              </div>
+              <div class="activity-list-container manual">
+                <div class="manual-message-list">
+                  <ul id="manual-message-list" class="checkbox-task-list"></ul>
+                </div>
+              </div>
+            <div class="emergency-responses-field manual-messages-skip-field manual-messages-skip-field--accent">
+              <input
+                id="skip-manual-messages-ack"
+                class="emergency-responses-input"
+                type="checkbox"
+                autocomplete="off"
+                aria-describedby="skip-manual-messages-hint"
+              />
+              <div class="manual-messages-skip-field__body">
+                <label for="skip-manual-messages-ack" class="emergency-responses-label">
+                  Нет сообщений для списка — пропустить этот шаг
+                </label>
+                <p id="skip-manual-messages-hint" class="manual-messages-skip-hint">
+                  Отмечается только в случае отсутствия менее важных сообщений.
+                </p>
+              </div>
+            </div>
+            <div class="button-row-center">
+            <button id="back-btn" class="btn back-btn btn--ghost" type="button">
+              Назад
+            </button>
+            <button
+              id="to-agenda-messages-btn"
+              class="btn btn--primary"
+              type="button"
+              disabled
+              title="Добавьте хотя бы одно сообщение или отметьте «Нет сообщений для списка»"
+            >
+              Что Дальше?
+            </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--agenda-messages is-hidden" data-screen="8" id="agenda-messages-screen">
+            <p class="screen-step-hint">Ритуал: шаг 7 из 14 — 50%</p>
+            <span class="screen-card__index">Экран 8</span>
+            <h2 class="screen-card__title">
+              Создайте план ответов на завтра
+            </h2>
+            <p class="screen-card__text">
+              Для каждого сообщения или письма, которое вы добавили в список, создайте план ответа на завтра. Перемещайтесь по вкладкам
+            </p>
+            <div class="agenda-messages-stack">
+              <div id="agenda-messages-container" class="agenda-messages-container"></div>
+              <aside
+                class="emergency-response-example agenda-messages-example"
+                aria-label="Пример ответа коллегам">
+                <p class="emergency-response-example__caption">Пример ответа коллегам</p>
+                <blockquote class="emergency-response-example__text">
+                  Привет! Чтобы содержательно ответить на данный вопрос, мне необходимо немного времени.
+                  <span class="emergency-response-example__date-slot">ДАТА</span>.
+                </blockquote>
+              </aside>
+            </div>
+            <div class="button-row-center">
+              <button id="back-btn" class="btn back-btn btn--ghost" type="button">
+                Назад
+              </button>
+              <button
+                id="agenda-next-btn"
+                class="btn btn--primary"
+                type="button"
+                disabled>
+                Дальше
+              </button>
+            </div>
+          </section>
+          <section class="screen-card is-hidden" data-screen="9">
+            <p class="screen-step-hint">Ритуал: шаг 8 из 14 — 57%</p>
+            <span class="screen-card__index">Экран 9</span>
+            <h2 class="screen-card__title">
+              Какие задачи сегодня не удалось завершить полностью?
+            </h2>
+            <aside class="note-badge" aria-label="Важное примечание">
+              <strong>Зафиксируйте, что осталось</strong><br><br>
+              <ul>
+                <li>Перенесите выполнение задачи на другую дату</li>
+                <li>Декомпозируйте задачу, если она оказалась слишком объемной</li>
+              </ul>
+              <br><strong>Мозг перестанет «держать» задачу</strong> в активной памяти, как только получит <strong>четкий план</strong>. 
+            </aside>
+            <label class="form-label" for="opened-task">Добавить вручную:</label>
+            <div class="manual-activity-container">
+              <input
+                id="opened-task"
+                class="manual-activity-input"
+                type="text"
+                value=""
+                placeholder="Название задачи"
+                autocomplete="off"
+              />
+              <button id="add-opened-task-btn" class="btn btn--primary" type="button">
+                Добавить
+              </button>
+            </div>
+            <p class="app__meta-hint" id="info-banner" aria-live="polite"> Не забудьте отметить добавленную задачу</p>
+            <div class="activity-list-container manual">
+              <div class="manual-activity-list">
+                <ul id="opened-tasks-manual-ul" class="checkbox-task-list"></ul>
+              </div>
+            </div>
+            <div class="activity-list-container planned">
+              <p class="form-label">Предложения из вашего списка задач:</p>
+              <div class="planned-activity-list">
+                <ul id="opened-tasks-planned-ul" class="checkbox-task-list"></ul>
+              </div>
+            </div>
+            <div class="button-row-center">
+              <button id="back-btn" class="btn back-btn btn--ghost" type="button">
+                Назад
+              </button>
+              <button id="opened-tasks-next-btn" class="btn btn--primary" type="button">
+                Дальше
+              </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--plan-tomorrow is-hidden" data-screen="10">
+            <p class="screen-step-hint">Ритуал: шаг 9 из 14 — 64%</p>
+            <span class="screen-card__index">Экран 10</span>
+            <h2 class="screen-card__title">
+              Ваш план на завтра
+            </h2>
+            <p class="screen-card__text screen-card--plan-tomorrow__intro">
+              При необходимости измените даты или удалите строки, затем подтвердите план.
+            </p>
+            <div class="plan-tomorrow-block plan-tomorrow-block--agenda-reminders">
+              <p class="form-label plan-tomorrow-block__heading" id="agenda-colleague-reminders-heading">
+                📧 Напоминания ответить коллегам завтра
+              </p>
+              <ul
+                id="agenda-colleague-reminders-list"
+                class="agenda-colleague-reminders-list checkbox-task-list"
+                aria-labelledby="agenda-colleague-reminders-heading"
+              ></ul>
+            </div>
+            <div class="plan-tomorrow-block plan-tomorrow-block--tomorrow">
+              <label class="form-label" for="add-planned-task-tomorrow-input">🎯 Задачи на завтра (следующий рабочий день)</label>
+              <div class="planned-tasks-tomorrow-container plan-tomorrow-add-row">
+                <input
+                  id="add-planned-task-tomorrow-input"
+                  class="planned-task-tomorrow-input manual-activity-input"
+                  type="text"
+                  value=""
+                  placeholder="Название задачи"
+                  autocomplete="off"
+                />
+                <button id="add-planned-task-tomorrow-btn" class="btn btn--primary" type="button">
+                  Добавить
+                </button>
+                <ul
+                  id="planned-tasks-tomorrow-list"
+                  class="planned-tasks-tomorrow-list checkbox-task-list"
+                  aria-label="Список задач на завтра"
+                ></ul>
+              </div>
+            </div>
+            <div class="plan-tomorrow-block plan-tomorrow-block--later">
+              <p class="form-label plan-tomorrow-block__heading">📅 На последующие дни</p>
+              <div class="planned-tasks-not-tomorrow-container" id="planned-tasks-not-tomorrow-container">
+                <ul
+                  id="planned-tasks-not-tomorrow-list"
+                  class="planned-tasks-not-tomorrow-list checkbox-task-list"
+                  aria-label="Задачи с другим сроком"
+                ></ul>
+              </div>
+            </div>
+            <div class="button-row-center">
+              <button id="back-btn" class="btn back-btn btn--ghost" type="button">
+                Назад
+              </button>
+              <button id="confirm-plan-btn" class="btn btn--primary" type="button">
+                Подтвердить план
+              </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--emergency is-hidden" data-screen="11" id="emergency-responses-screen">
+            <p class="screen-step-hint">Ритуал: шаг 10 из 14 — 71%</p>
+            <span class="screen-card__index">Экран 11</span>
+            <h2 class="screen-card__title">
+              🧘 Сделайте паузу
+            </h2>
+            <p class="screen-card__text">
+              Посмотрите вокруг себя и назовите:
+            </p>
+            <div class="emergency-responses-layout">
+              <div class="mental-tasks-container">
+                <p class="mental-tasks-container__text">👀 3 вещи вокруг, которые вы видите:</p>
+                <input id="things-around" class="emergency-responses-input" type="checkbox" autocomplete="off"/>
+                <label for="things-around" class="emergency-responses-label">Выполнено</label>
+              </div>
+              <div class="mental-tasks-container">
+                <p class="mental-tasks-container__text">🔊 2 звука вокруг, которые вы слышите:</p>
+                <input id="sounds-around" class="emergency-responses-input" type="checkbox" autocomplete="off"/>
+                <label for="sounds-around" class="emergency-responses-label">Выполнено</label>
+              </div>
+              <div class="mental-tasks-container">
+                <p class="mental-tasks-container__text">✋ 1 ощущение в теле:</p>
+                <input id="feelings-me" class="emergency-responses-input" type="checkbox" autocomplete="off"/>
+                <label for="feelings-me" class="emergency-responses-label">Выполнено</label>
+              </div>
+            </div>
+            <div class="button-row-center">
+              <button
+                id="next-after-pause-btn"
+                class="btn btn--primary after-pause"
+                type="button"
+                disabled>
+                Вперед
+              </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--emergency is-hidden" data-screen="12" id="emergency-responses-screen">
+            <p class="screen-step-hint">Ритуал: шаг 11 из 14 — 79%</p>
+            <span class="screen-card__index">Экран 12</span>
+            <h2 class="screen-card__title">
+              😌 Приятная активность
+            </h2>
+            <div class="emergency-responses-layout">
+              <div class="happy-activity-container">
+                <p class="mental-tasks-container__text">У вас есть приятное или интересное занятие после работы?</p>
+                <label class="form-label" for="is-happy-activity">
+                  Выберите опцию:
+                  <select id="is-happy-activity" class="task-followup-dialog__select" name ="isHappyActivity" required>
+                    <option value="" disabled selected>Нажмите, чтобы выбрать</option>
+                    <option value="yes">Да, есть</option>
+                    <option value="no">Нет</option>
+                  </select>
+                </label>
+              </div>
+              <div class="happy-activity-container-planning is-hidden" id="happy-activity-container-planning">
+                <p class="mental-tasks-container__text">Тогда давайте спланируем это занятие</p>
+                <p class="mental-tasks-container__text" >Чем бы вы хотели заняться приятным сегодня?</p>
+                <textarea id="happy-activity-description" class="happy-activity-input_description" autocomplete="off" placeholder="У меня прекрасное настроение, хочу заняться чем-то активным" required></textarea>
+                <button id="add-happy-activity-btn" class="btn btn--primary" type="button">Подобрать активность</button>
+                <blockquote class="emergency-response-example__text is-hidden" id="happy-activity-response">
+                </blockquote>
+              </div>
+              <div class="happy-activity-name-container is-hidden" id="happy-activity-name-container">
+                  <p class="mental-tasks-container__text" id="happy-activity-name-label">Укажите, какую активность вы выбрали:</p>
+                  <input id="happy-activity-name" class="happy-activity-input" type="text" autocomplete="off" required/>
+              </div>
+            </div>
+            <div class="button-row-center">
+              <button
+                id="next-after-happy-activity-btn"
+                class="btn btn--primary after-pause"
+                type="button"
+                disabled>
+                Вперед
+              </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--emergency is-hidden" data-screen="13" id="work-notifications-screen">
+            <p class="screen-step-hint">Ритуал: шаг 12 из 14 — 86%</p>
+            <span class="screen-card__index">Экран 13</span>
+            <h2 class="screen-card__title">
+              🔕 Рабочие уведомления
+            </h2>
+            <p class="screen-card__text">
+              Отключите рабочие уведомления. <strong>Выберите один вариант:</strong>
+            </p>
+            <div class="emergency-responses-layout" role="radiogroup" aria-label="Рабочие уведомления">
+              <div class="mental-tasks-container mental-tasks-container--radio-row">
+                <label class="emergency-responses-choice" for="work-notifications-off">
+                  <input
+                    id="work-notifications-off"
+                    class="emergency-responses-input"
+                    type="radio"
+                    name="work-notifications-choice"
+                    value="off"
+                    autocomplete="off"
+                  />
+                  <span class="mental-tasks-container__text">😌 Я отключаю рабочие уведомления или звук на рабочем устройстве</span>
+                </label>
+              </div>
+              <div class="mental-tasks-container mental-tasks-container--radio-row">
+                <label class="emergency-responses-choice" for="work-notifications-not-ready">
+                  <input
+                    id="work-notifications-not-ready"
+                    class="emergency-responses-input"
+                    type="radio"
+                    name="work-notifications-choice"
+                    value="not-ready"
+                    autocomplete="off"
+                  />
+                  <span class="mental-tasks-container__text">🔉 Не готов отключить рабочие уведомления или звук на рабочем устройстве</span>
+                </label>
+              </div>
+            </div>
+            <div class="button-row-center">
+              <button
+                id="next-after-sound-off-btn"
+                class="btn btn--primary sound-off"
+                type="button"
+                disabled>
+                Вперед
+              </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--recovery-scale is-hidden" data-screen="14" id="recovery-scale-screen">
+            <p class="screen-step-hint">Ритуал: шаг 13 из 14 — 93%</p>
+            <span class="screen-card__index">Экран 14</span>
+            <h2 class="screen-card__title">
+              Оцените согласие с утверждениями
+            </h2>
+            <p class="screen-card__text">
+              Для каждого утверждения выберите один вариант от 1 до 5, который наиболее точно отражает ваше состояние <strong>на данный момент</strong>.
+            </p>
+            <div class="recovery-scale-legend" aria-label="Варианты ответов">
+              <p class="recovery-scale-legend__item"><strong>1</strong> — полностью не согласен</p>
+              <p class="recovery-scale-legend__item"><strong>2</strong> — частично не согласен</p>
+              <p class="recovery-scale-legend__item"><strong>3</strong> — частично согласен</p>
+              <p class="recovery-scale-legend__item"><strong>4</strong> — согласен</p>
+              <p class="recovery-scale-legend__item"><strong>5</strong> — полностью согласен</p>
+            </div>
+            <div class="recovery-scale-list" role="group" aria-label="Шкала согласия по утверждениям">
+              <fieldset class="recovery-scale-item">
+                <legend class="recovery-scale-item__title">Я забываю о работе (I forget about work)</legend>
+                <div class="recovery-scale-options">
+                  <label><input type="radio" name="detachment-1" value="1" />1</label>
+                  <label><input type="radio" name="detachment-1" value="2" />2</label>
+                  <label><input type="radio" name="detachment-1" value="3" />3</label>
+                  <label><input type="radio" name="detachment-1" value="4" />4</label>
+                  <label><input type="radio" name="detachment-1" value="5" />5</label>
+                </div>
+              </fieldset>
+              <fieldset class="recovery-scale-item">
+                <legend class="recovery-scale-item__title">Я совсем не думаю о своей работе (I don't think about work at all)</legend>
+                <div class="recovery-scale-options">
+                  <label><input type="radio" name="detachment-2" value="1" />1</label>
+                  <label><input type="radio" name="detachment-2" value="2" />2</label>
+                  <label><input type="radio" name="detachment-2" value="3" />3</label>
+                  <label><input type="radio" name="detachment-2" value="4" />4</label>
+                  <label><input type="radio" name="detachment-2" value="5" />5</label>
+                </div>
+              </fieldset>
+              <fieldset class="recovery-scale-item">
+                <legend class="recovery-scale-item__title">Я дистанцируюсь от своей работы (I distance myself from my work)</legend>
+                <div class="recovery-scale-options">
+                  <label><input type="radio" name="detachment-3" value="1" />1</label>
+                  <label><input type="radio" name="detachment-3" value="2" />2</label>
+                  <label><input type="radio" name="detachment-3" value="3" />3</label>
+                  <label><input type="radio" name="detachment-3" value="4" />4</label>
+                  <label><input type="radio" name="detachment-3" value="5" />5</label>
+                </div>
+              </fieldset>
+              <fieldset class="recovery-scale-item">
+                <legend class="recovery-scale-item__title">Я отдыхаю от требований своей работы (I get a break from the demands of work)</legend>
+                <div class="recovery-scale-options">
+                  <label><input type="radio" name="detachment-4" value="1" />1</label>
+                  <label><input type="radio" name="detachment-4" value="2" />2</label>
+                  <label><input type="radio" name="detachment-4" value="3" />3</label>
+                  <label><input type="radio" name="detachment-4" value="4" />4</label>
+                  <label><input type="radio" name="detachment-4" value="5" />5</label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="button-row-center">
+              <button
+                id="complete-detachment-scale-btn"
+                class="btn btn--primary"
+                type="button"
+                disabled>
+                Завершить ритуал
+              </button>
+            </div>
+          </section>
+          <section class="screen-card screen-card--emergency is-hidden" data-screen="15" id="goodbye-screen">
+            <p class="screen-step-hint">Ритуал: шаг 14 из 14 — 100%</p>
+            <span class="screen-card__index">Экран 15</span>
+            <h2 class="screen-card__title">
+              Вы завершили рабочий день
+            </h2>
+            <div class="emergency-responses-layout">
+              <div class="result-container">
+                <p class="result-container__text">🎉 Вы сделали сегодня большой объём работы!</p>
+                <p class="result-container__text">📊 <strong>Благодаря данному ритуалу вы:</strong></p>
+                <ul class="result-container__list">
+                  <li>Проверили <strong>ретроспективу</strong> своих достижений за день</li>
+                  <li><strong>Не оставили коллег без ответа</strong> на срочный вопрос</li>
+                  <li>Спланировали <strong>план коммуникации</strong> на завтра</li>
+                  <li>Запланировали <strong>работы по незакрытым задачам</strong></li>
+                  <li>Вернулись в <strong>реальность</strong></li>
+                  <li>Нашли <strong>маленькую приятность</strong> на вечер</li>
+                </ul>
+                <blockquote class="result-container__quote" id="goodbye-quote">
+                </blockquote>
+              </div>
+            </div>
+          </section>
+        </section>
+      </section>
+    </main>
+
+    <dialog
+      id="opened-task-followup-dialog"
+      class="task-followup-dialog"
+      aria-labelledby="opened-task-followup-heading"
+    >
+      <div class="task-followup-dialog__inner">
+        <h2 class="task-followup-dialog__heading" id="opened-task-followup-heading">
+          Работа с незавершённой задачей
+        </h2>
+        <p class="task-followup-dialog__task" id="opened-task-followup-task-label"></p>
+        <form id="opened-task-followup-form" class="task-followup-dialog__form">
+          <label class="form-label" for="opened-task-postpone-reason">
+            Причина переноса
+            <select
+              id="opened-task-postpone-reason"
+              class="task-followup-dialog__select"
+              name="postponeReason"
+              required
+            >
+              <option value="">Выберите причину</option>
+              <option value="no-time">Не хватило времени</option>
+              <option value="blocker">Блокер / зависимость</option>
+              <option value="priorities">Изменились приоритеты</option>
+              <option value="waiting">Ожидание ответа или согласования</option>
+              <option value="underestimated">Сложнее, чем ожидалось</option>
+              <option value="other">Другое</option>
+            </select>
+          </label>
+          <fieldset class="task-followup-dialog__fieldset">
+            <legend class="task-followup-dialog__legend">
+              Нужна ли декомпозиция задачи?
+            </legend>
+            <div class="task-followup-dialog__radios">
+              <label class="task-followup-dialog__radio-label">
+                <input
+                  type="radio"
+                  name="decomposition"
+                  value="yes"
+                  class="task-followup-dialog__radio"
+                />
+                Да
+              </label>
+              <label class="task-followup-dialog__radio-label">
+                <input
+                  type="radio"
+                  name="decomposition"
+                  value="no"
+                  class="task-followup-dialog__radio"
+                  checked
+                />
+                Нет
+              </label>
+            </div>
+          </fieldset>
+          <div
+            id="opened-task-decomposition-block"
+            class="task-followup-dialog__decomposition"
+          >
+            <div
+              id="opened-task-decomposition-hint"
+              class="task-followup-dialog__decomposition-hint"
+              role="note"
+            >
+              <p class="task-followup-dialog__decomposition-hint-title">Что такое декомпозиция</p>
+              <p class="task-followup-dialog__decomposition-hint-text">
+                Декомпозиция — это разбиение задачи на более мелкие подзадачи. После сохранения
+                исходная задача будет удалена из списка, а вместо неё появятся добавленные подзадачи.
+              </p>
+            </div>
+            <div class="form-label">
+              <span class="task-followup-dialog__decomposition-label">Подзадачи декомпозиции</span>
+              <div class="task-followup-dialog__decomposition-add-row">
+                <input
+                  type="text"
+                  id="opened-task-decomposition-new-title"
+                  class="task-followup-dialog__text"
+                  placeholder="Название подзадачи"
+                  autocomplete="off"
+                />
+                <button type="button" class="btn btn--ghost" id="opened-task-decomposition-add">
+                  Добавить
+                </button>
+              </div>
+            </div>
+            <ul
+              id="opened-task-decomposition-ul"
+              class="task-followup-dialog__decomposition-list"
+              aria-label="Список подзадач"
+            ></ul>
+          </div>
+          <div id="opened-task-postpone-date-group">
+            <label class="form-label" for="opened-task-postpone-date">
+              Дата переноса
+              <input
+                id="opened-task-postpone-date"
+                class="task-followup-dialog__date"
+                type="date"
+                name="postponeDate"
+                required
+              />
+            </label>
+          </div>
+        </form>
+        <div class="task-followup-dialog__actions">
+          <button
+            type="button"
+            class="btn btn--ghost task-followup-dialog__btn-danger"
+            id="opened-task-followup-cancel-task"
+          >
+            Отменить задачу
+          </button>
+          <button type="button" class="btn btn--ghost" id="opened-task-followup-dismiss">
+            Закрыть
+          </button>
+          <button type="button" class="btn btn--primary" id="opened-task-followup-save">
+            Сохранить
+          </button>
+        </div>
+      </div>
+    </dialog>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
